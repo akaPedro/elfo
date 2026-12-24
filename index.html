@@ -6,12 +6,12 @@
 <title>Elfo Tattoo · Tatuador em Floriano, Piauí</title>
 <meta name="description" content="Tattoo autoral com o Elfo em Floriano, Piauí: blackwork, fineline, oriental, neotribal e old school. Veja os trabalhos, escolha um flash do caderno e mande sua ideia pelo WhatsApp.">
 <meta name="theme-color" content="#09090b">
-<!-- Ao publicar, troque img/og.jpg pelo endereço completo (https://seudominio/img/og.jpg), senão a prévia não aparece no WhatsApp. -->
+<!-- Se o site mudar de endereço, troque em og:image e no ld+json aqui embaixo: sem o endereço completo a prévia não aparece no WhatsApp. -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Elfo Tattoo · Floriano, Piauí">
 <meta property="og:description" content="Roxo é decalque. Preto é pra sempre. Veja os trabalhos e mande sua ideia.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://elfotinta.netlify.app/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icone.png">
@@ -22,7 +22,7 @@
 <script src="js/site.js" defer></script>
 <script src="js/ficha.js" defer></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TattooParlor","name":"Elfo Tattoo","description":"Tattoo autoral em Floriano, Piauí","image":"img/og.jpg","address":{"@type":"PostalAddress","addressLocality":"Floriano","addressRegion":"PI","addressCountry":"BR"},"sameAs":["https://www.instagram.com/elfotinta/"]}
+{"@context":"https://schema.org","@type":"TattooParlor","name":"Elfo Tattoo","description":"Tattoo autoral em Floriano, Piauí","image":"https://elfotinta.netlify.app/img/og.jpg","address":{"@type":"PostalAddress","addressLocality":"Floriano","addressRegion":"PI","addressCountry":"BR"},"sameAs":["https://www.instagram.com/elfotinta/"]}
 </script>
 </head>
 <body>
@@ -51,13 +51,13 @@
 
 <main>
   <section class="abre" id="topo">
-    <div class="braco">
+    <div class="arte">
       <picture>
-        <source media="(prefers-reduced-motion: reduce)" srcset="img/hero-p.webp 900w, img/hero.webp 1440w" sizes="(min-aspect-ratio: 1/1) min(84vw, 150vh), min(178vw, 88vh)">
-        <img src="img/hero-p-decalque.webp" srcset="img/hero-p-decalque.webp 900w, img/hero-decalque.webp 1440w" sizes="(min-aspect-ratio: 1/1) min(84vw, 150vh), min(178vw, 88vh)" width="1440" height="1595" fetchpriority="high" alt="Tatuagem de esqueleto de tubarão em blackwork, cobrindo o antebraço inteiro">
+        <source media="(prefers-reduced-motion: reduce)" srcset="img/hero-p.webp 800w, img/hero.webp 1200w" sizes="(min-aspect-ratio: 1/1) min(50vw, 66vh), min(118vw, 66vh)">
+        <img src="img/hero-p-decalque.webp" srcset="img/hero-p-decalque.webp 800w, img/hero-decalque.webp 1200w" sizes="(min-aspect-ratio: 1/1) min(50vw, 66vh), min(118vw, 66vh)" width="1200" height="1812" fetchpriority="high" alt="Tatuagem de água-viva na costela, com os tentáculos descendo em ondas de tinta">
       </picture>
       <canvas aria-hidden="true"></canvas>
-      <noscript><img src="img/hero.webp" width="1440" height="1595" alt=""></noscript>
+      <noscript><img src="img/hero.webp" width="1200" height="1812" alt=""></noscript>
     </div>
 
     <svg class="maquina" viewBox="0 0 300 360" aria-hidden="true">
@@ -81,7 +81,7 @@
     </svg>
 
     <div class="abre-texto">
-      <h1><span class="roxo">Roxo é decalque.</span> <span class="preto">Preto é pra sempre.</span></h1>
+      <h1><span class="roxo">Roxo&nbsp;é decalque.</span> <span class="preto">Preto&nbsp;é pra&nbsp;sempre.</span></h1>
       <div class="abre-lado">
         <p>Tattoo autoral com o Elfo, em homestudio em Floriano, Piauí.</p>
         <p class="acoes"><a class="bora" href="#ficha">Bora tatuar</a> <a class="risco" href="#pele">Ver trabalhos</a></p>
@@ -89,7 +89,7 @@
     </div>
 
     <div class="dica" hidden>
-      <p class="d-agulha">Passa o <span class="dedo">dedo</span><span class="mouse">mouse</span> no tubarão: a agulha é sua.</p>
+      <p class="d-agulha">Passa o <span class="dedo">dedo</span><span class="mouse">mouse</span> no desenho: a agulha é sua.</p>
       <p class="d-pronto" hidden>Ficou foda. Agora faz na pele.</p>
       <button type="button" class="risco refaz" hidden>Refazer o decalque</button>
       <button type="button" class="risco som">Ligar o som</button>
@@ -112,9 +112,9 @@
         <img src="img/obras/chainsaw-p.webp" srcset="img/obras/chainsaw-p.webp 640w, img/obras/chainsaw.webp 800w" sizes="(min-width: 800px) 33vw, 100vw" width="800" height="1400" loading="lazy" decoding="async" alt="Tatuagem do Chainsaw Man em preto cobrindo as costas da mão, com runas nos dedos">
         <span class="legenda"><b>Chainsaw Man</b> <span>Anime, na mão</span></span>
       </a>
-      <a class="obra o-agua-viva" href="https://www.instagram.com/elfotinta/p/Df4MB_7CCil/" data-nome="agua-viva" data-fala="Tome essa na costela. Lugarzinho 0 dor, confia.">
-        <img src="img/obras/agua-viva-p.webp" srcset="img/obras/agua-viva-p.webp 640w, img/obras/agua-viva-m.webp 1100w, img/obras/agua-viva.webp 1400w" sizes="(min-width: 800px) 42vw, 100vw" width="1400" height="1400" loading="lazy" decoding="async" alt="Tatuagem de água-viva em linha fina, com os tentáculos virando ondas de tinta pela costela">
-        <span class="legenda"><b>Água-viva</b> <span>Fineline e suminagashi, na costela</span></span>
+      <a class="obra o-onca" href="https://www.instagram.com/elfotinta/p/DSU8SffkQkg/" data-nome="onca" data-fala="Pega essa onçona.">
+        <img src="img/obras/onca-p.webp" srcset="img/obras/onca-p.webp 640w, img/obras/onca-m.webp 1100w, img/obras/onca.webp 1400w" sizes="(min-width: 800px) 42vw, 100vw" width="1400" height="1400" loading="lazy" decoding="async" alt="Tatuagem de onça-pintada descendo a lateral da barriga entre folhas">
+        <span class="legenda"><b>Onça-pintada</b> <span>Pontilhismo e folhagem, na lateral da barriga</span></span>
       </a>
       <a class="obra o-neotribal" href="https://www.instagram.com/elfotinta/reel/DUAxDs-EZW7/" data-nome="neotribal">
         <img src="img/obras/neotribal-p.webp" srcset="img/obras/neotribal-p.webp 640w, img/obras/neotribal.webp 934w" sizes="(min-width: 800px) 25vw, 50vw" width="934" height="1400" loading="lazy" decoding="async" alt="Tatuagem neotribal em forma de chama, preta com pontilhismo, subindo o braço">
@@ -128,9 +128,9 @@
         <img src="img/obras/escrita-p.webp" srcset="img/obras/escrita-p.webp 640w, img/obras/escrita-m.webp 1100w, img/obras/escrita.webp 1400w" sizes="(min-width: 800px) 67vw, 100vw" width="1400" height="806" loading="lazy" decoding="async" alt="Tatuagem da frase focus on what makes you feel good em letra de máquina, no antebraço">
         <span class="legenda"><b>Focus on what makes you feel good</b> <span>Escrita fineline, no antebraço</span></span>
       </a>
-      <a class="obra o-onca" href="https://www.instagram.com/elfotinta/p/DSU8SffkQkg/" data-nome="onca" data-fala="Pega essa onçona.">
-        <img src="img/obras/onca-p.webp" srcset="img/obras/onca-p.webp 640w, img/obras/onca-m.webp 1100w, img/obras/onca.webp 1400w" sizes="(min-width: 800px) 42vw, 100vw" width="1400" height="1400" loading="lazy" decoding="async" alt="Tatuagem de onça-pintada descendo a lateral da barriga entre folhas">
-        <span class="legenda"><b>Onça-pintada</b> <span>Pontilhismo e folhagem, na lateral da barriga</span></span>
+      <a class="obra o-agua-viva" href="https://www.instagram.com/elfotinta/p/Df4MB_7CCil/" data-nome="agua-viva" data-fala="Tome essa na costela. Lugarzinho 0 dor, confia.">
+        <img src="img/obras/agua-viva-p.webp" srcset="img/obras/agua-viva-p.webp 640w, img/obras/agua-viva-m.webp 1100w, img/obras/agua-viva.webp 1400w" sizes="(min-width: 800px) 42vw, 100vw" width="1400" height="1400" loading="lazy" decoding="async" alt="Tatuagem de água-viva em linha fina, com os tentáculos virando ondas de tinta pela costela">
+        <span class="legenda"><b>Água-viva</b> <span>Fineline e suminagashi, na costela</span></span>
       </a>
       <a class="obra o-blasphemous" href="https://www.instagram.com/elfotinta/p/DSN13I0EXjd/" data-nome="blasphemous">
         <img src="img/obras/blasphemous-p.webp" srcset="img/obras/blasphemous-p.webp 640w, img/obras/blasphemous-m.webp 1100w, img/obras/blasphemous.webp 1400w" sizes="(min-width: 800px) 25vw, 50vw" width="1400" height="1400" loading="lazy" decoding="async" alt="Tatuagem da espada com molduras tortas do jogo Blasphemous, nas costas">
@@ -242,8 +242,9 @@
         <legend tabindex="-1">A ideia</legend>
         <div class="campo largo">
           <label for="ideia">O que você quer tatuar?</label>
-          <textarea id="ideia" name="ideia" rows="4" maxlength="600" placeholder="Ex.: carpa subindo o braço, com flor de cerejeira e água em volta" aria-describedby="e-ideia"></textarea>
+          <textarea id="ideia" name="ideia" rows="4" maxlength="600" placeholder="Ex.: carpa subindo o braço, com flor de cerejeira e água em volta" aria-describedby="e-ideia d-ideia"></textarea>
           <p class="erro" id="e-ideia" hidden>Conta a ideia ou marca um desenho como referência.</p>
+          <small id="d-ideia">Quer mais de uma? Conta uma por vez, no próximo passo você adiciona outra.</small>
         </div>
         <div class="campo largo refs" hidden>
           <p class="rotulo">Referências que você marcou</p>
@@ -261,6 +262,7 @@
               <label><input type="radio" name="estilo" value="Ainda não sei"><span>Ainda não sei</span></label>
           </div>
         </div>
+        <p class="largo"><button type="button" class="risco tira" hidden>Tirar essa tattoo da ficha</button></p>
       </fieldset>
 
       <fieldset class="passo" hidden>
@@ -269,19 +271,30 @@
           <label for="lugar">Toca no corpo ou escolhe na lista</label>
           <select id="lugar" name="lugar" aria-describedby="e-lugar"><option value="">Escolher parte do corpo</option></select>
           <p class="erro" id="e-lugar" hidden>Marca onde vai ser. Se ainda não decidiu, escolhe “Ainda não sei”.</p>
+          <small class="ja-tem" hidden>Em roxo, onde já vai outra.</small>
           <div class="mapa" aria-hidden="true">
             <svg viewBox="28 0 144 396"></svg>
             <svg viewBox="28 0 144 396"></svg>
           </div>
         </div>
-        <div class="campo" role="radiogroup" aria-labelledby="r-tamanho">
-          <p class="rotulo" id="r-tamanho">Tamanho, mais ou menos</p>
-          <div class="tamanhos">
-            <label><input type="radio" name="tamanho" value="Até 5 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><path d="M85 264h50v36H85zM85 272h50"/></svg><span><b>Até 5&nbsp;cm</b> Caixa de fósforo</span></label>
-            <label><input type="radio" name="tamanho" value="5 a 10 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><path d="M97 236h26v58q0 6-6 6h-14q-6 0-6-6zM100 236v-14h12l8 6v8"/></svg><span><b>5 a 10&nbsp;cm</b> Isqueiro</span></label>
-            <label><input type="radio" name="tamanho" value="10 a 20 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><rect x="73" y="146" width="74" height="154" rx="10"/><path d="M100 156h20"/></svg><span><b>10 a 20&nbsp;cm</b> Celular</span></label>
-            <label><input type="radio" name="tamanho" value="Mais de 20 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><path d="M5 4h170l40 40v256H5zM175 4v40h40"/></svg><span><b>Mais de 20&nbsp;cm</b> Folha A4</span></label>
-            <label class="fechamento"><input type="radio" name="tamanho" value="Fechamento"><span><b>Fechamento</b> Braço, perna ou costas inteiras</span></label>
+        <div class="lado">
+          <div class="campo" role="radiogroup" aria-labelledby="r-tamanho">
+            <p class="rotulo" id="r-tamanho">Tamanho, mais ou menos</p>
+            <div class="tamanhos">
+              <label><input type="radio" name="tamanho" value="Até 5 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><path d="M85 264h50v36H85zM85 272h50"/></svg><span><b>Até 5&nbsp;cm</b> Caixa de fósforo</span></label>
+              <label><input type="radio" name="tamanho" value="5 a 10 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><path d="M97 236h26v58q0 6-6 6h-14q-6 0-6-6zM100 236v-14h12l8 6v8"/></svg><span><b>5 a 10&nbsp;cm</b> Isqueiro</span></label>
+              <label><input type="radio" name="tamanho" value="10 a 20 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><rect x="73" y="146" width="74" height="154" rx="10"/><path d="M100 156h20"/></svg><span><b>10 a 20&nbsp;cm</b> Celular</span></label>
+              <label><input type="radio" name="tamanho" value="Mais de 20 cm"><svg viewBox="0 0 220 300" aria-hidden="true"><path d="M5 4h170l40 40v256H5zM175 4v40h40"/></svg><span><b>Mais de 20&nbsp;cm</b> Folha A4</span></label>
+              <label class="fechamento"><input type="radio" name="tamanho" value="Fechamento"><span><b>Fechamento</b> Braço, perna ou costas inteiras</span></label>
+            </div>
+          </div>
+          <div class="campo" role="radiogroup" aria-labelledby="r-cobertura">
+            <p class="rotulo" id="r-cobertura">É pra cobrir uma antiga?</p>
+            <div class="opcoes"><label><input type="radio" name="cobertura" value="Sim"><span>Sim</span></label><label><input type="radio" name="cobertura" value="Não"><span>Não</span></label></div>
+          </div>
+          <div class="campo outra">
+            <p class="rotulo">Quer fazer mais uma?</p>
+            <div class="opcoes"><button type="button" class="nova">Adicionar outra tattoo</button></div>
           </div>
         </div>
       </fieldset>
@@ -306,10 +319,6 @@
           <p class="rotulo" id="r-primeira">É sua primeira tattoo?</p>
           <div class="opcoes"><label><input type="radio" name="primeira" value="Sim"><span>Sim</span></label><label><input type="radio" name="primeira" value="Não"><span>Não</span></label></div>
         </div>
-        <div class="campo" role="radiogroup" aria-labelledby="r-cobertura">
-          <p class="rotulo" id="r-cobertura">É pra cobrir uma antiga?</p>
-          <div class="opcoes"><label><input type="radio" name="cobertura" value="Sim"><span>Sim</span></label><label><input type="radio" name="cobertura" value="Não"><span>Não</span></label></div>
-        </div>
         <div class="campo largo" role="radiogroup" aria-labelledby="r-quando">
           <p class="rotulo" id="r-quando">Pra quando?</p>
           <div class="opcoes">
@@ -330,7 +339,7 @@
         <div class="campo largo">
           <p class="rotulo" id="r-msg">A mensagem vai assim</p>
           <pre class="mensagem" aria-labelledby="r-msg" tabindex="0"></pre>
-          <p><button type="button" class="risco copia">Copiar a ficha</button></p>
+          <p><button type="button" class="risco copia">Copiar a ficha</button> <button type="button" class="risco nova outra">Adicionar outra tattoo</button></p>
           <p>Abre a conversa com tudo escrito, você só aperta enviar. Tem foto de referência? Manda logo depois, na mesma conversa.</p>
         </div>
       </fieldset>
@@ -351,6 +360,7 @@
     <p>Homestudio em Floriano, Piauí</p>
     <p><a class="risco" href="https://www.instagram.com/elfotinta/">Instagram</a> <a class="risco" href="https://wa.me/558994446716">WhatsApp</a></p>
   </div>
+  <a class="aka" href="https://akapedr0.netlify.app/" aria-label="AKA: ver portfólio"><svg viewBox="0 0 388 184" aria-hidden="true"><path fill-rule="evenodd" d="M206.8 149.4c-8.3 .5-16.6 .4-24.9 .9c-13.6 .7-27.1 2.5-40.6 4.6c-12.7 1.9-25.5 3.7-37.9 7.1c-5.6 1.5-11.2 3.4-16.8 4.8c-2.5 .6-7.5 .8-9.5 2.3c-1 .7-1.9 2-1.8 3.3c.4 3.8 8.5 4.9 11.5 5.7c37.1 9.4 78.7 3.4 115.9-2.9c6.1-1 24.6-4.2 28.6-8.3c4.3-4.3-1-8.4-4.7-10.6c-1.6-.9-4.3-1.5-5.7-2.7c-1-.9-.8-2.2-1.8-3.1c-2-1.7-9.6-1.1-12.3-1.1zM227.6 163.3c-.2 .2-.3 .6-.6 .9c-.9 .8-2.3 .9-3.3 1.3c-14.9 5.7-30.7 7.6-46.4 9.8c-11.5 1.5-23 3.2-34.6 3.6c-16.8 .6-37.1 .6-53-4.9c-2.1-.7-4.3-1-5.9-2.2c2.4-1.7 5.8-2.3 8.8-3.1c20-5.6 40.5-9.2 61.1-11.8c2.3-.3 8-1.6 10-1.2c1.8 .4 2.4 2.1 4.5 2.2c1.5 0 2.9-.9 4.4-1.2c1.7-.4 3.7-.5 5.5-.6c5.3-.3 10.7 .2 16 .3c9 .2 27.4-.5 33.5 6.9zM158.3 65.7c-.4-4.2 2.6-12.3 3.5-16.9c1-5.5 1.6-11.2 2.2-16.9c.2-1.5 1.2-4.2 .5-5.7c-.5-.9-1-.9-1.7-1.4c-1.3 .7-1.7 .7-2.2 2.3c-1.2 3-.7 7.9-1.2 11.2c-2 13-7.3 43.8-16.2 52.8c-.7-3.3 .9-7.6 1.5-11c.7-4 1.4-8 2.4-11.9c1.1-4.2 5.6-17 4-20.8c-.4-1-.8-1.1-1.7-1.8c-1.5 .7-2.1 .9-2.8 2.6c-1.5 3.2-1.8 8.7-2.9 12.4c-4.2 14.3-11.4 28.7-22.1 39.2c-2 1.9-4 4-6.4 5.2c-1.3 .7-2.8 .9-4.1 1.4c-5.5 1.7-11.1 3.3-16.7 4.8c-14.3 4.1-28.5 9.1-42.8 13.3c-12.6 3.6-25.3 7.4-37.5 12.2c-3.5 1.4-8.4 2.3-11.3 4.7c-1 1-1 1.4-1.4 2.5c.6 .7 .6 1.3 1.8 1.4c1.5 .1 4.1-1.8 5.5-2.5c4.7-2.1 9.6-3.9 14.5-5.6c4.7-1.7 9.6-3 14.4-4.5c12-3.7 24-7.5 36.1-11c6.5-1.9 13-3.9 19.5-5.9c3.9-1.1 8-2.8 12-3.2c-3.2 3.8-9.5 6.4-14.3 7.8c-1.3 .4-3.3 .4-4.4 1.3c-.9 .8-.9 1.3-1.3 2.2c.5 .5 .5 1 1.1 1.5c1.5 .9 3.6 .2 5.1-.2c6.1-1.9 11.6-5.1 16.6-8.9c3.2-2.4 6.1-5.5 9.6-7.3c2.9-1.6 15.8-5.1 18.9-5c.5 2.2-.1 4.4-.4 6.8c-.4 4.3-2 16.1-1.4 19.6c.3 1.9 1.9 5.5 4.4 4.3c.5-.2 .6-.7 1-.9c-.1-.3 .1-.7 0-1.1c-.3-1.5-1.5-2.4-1.7-4c-.3-1.8 .3-3.8 .5-5.5c.5-6.4 1.1-12.7 2-19c.4-3.4 .5-7.3 1.5-10.5c.8 .8 1.7 2.2 3 2c3.2-.4 8.3-16.5 10.1-19.7c9.2 1.6 13.9 1.4 23.1 .4c-1.1 2.8-3.5 5.6-5.3 8.3c-2.4 3.7-4.7 7.5-6.8 11.4c-2.7 5-5.2 10.1-7.3 15.5c-1.9 4.6-11.8 31.8-6.5 34.1c2.6 1.1 5.1-2.2 5.1-4.5c-0-1.9-1.7-2.9-2-4.8c-.9-5.4 8.9-28.1 11.6-33.7c6.1-12.1 13.8-23.1 23.5-32.4c1.2-1.1 9.4-7.5 3.5-8.2c-3-.4-5.8 4-8 5.5c-1.9 1.3-4.5 2.4-6.7 3.3c-3 1.1-19 4.7-19.8 .2c-.2-1.4 1.3-3.1 1.9-4.2c3.3-4.7 7.3-9 10.9-13.5c6.5-7.9 12.9-15.8 18.9-24.1c1.2-1.7 3.5-3.9 4.1-6c.1-.7-.1-1-.1-1.6c-1.3-.7-1.5-1.2-3-.4c-2.3 1.4-6.3 8.7-7.9 11.1c-4.8 7.5-19.8 29.3-26.4 33.3zM140.4 80.4c.1 3.8-1.8 15.2-3 18.8c-3.7 .7-8 2.3-11.6 2.4c2-3.7 5.6-7.2 8.1-10.9c2.2-3.3 3.8-7.5 6.5-10.3zM168.6 118.5c1.1 .2 1.4 .5 2.6 .1c2.8-1 8-6.6 10.3-8.9c12.2-11.5 24.4-23.1 35-36c5.6-6.8 11-13.9 16-21c4.1-5.7 7.6-11.8 10.8-17.9c1.7-3.2 3.1-7.3 5.4-9.9c.8 2.9-1.8 21.4-2.3 25.8c-.5 3.6-2 24-3.1 25.7c-.4 .6-.8 .9-1.4 1.3c-3.1 2-10.2 4.2-13.8 5.7c-7.3 2.9-14.5 6.2-21.8 9.2c-2.1 .9-6.2 1.9-7.8 3.4c-.8 .7-.7 1.2-1.1 2c.9 .9 1.1 1.4 2.5 1.4c2.4-0 7.9-3.1 10.2-4.2c6.4-3 12.9-5.6 19.5-8.3c4-1.7 8.5-4.2 12.8-4.7c.7 3.9-.6 8.9-.9 13c-.7 8.5-2.7 36.5-.1 43.2c.6 1.8 1.4 2.3 2.8 3.2c1.5-1 2.4-1.7 2.6-3.8c.3-2.9-2.1-4.3-2.7-6.9c-1-4.6 1.2-48.2 3.1-50.8c1.5-2 115.1-44.5 121.7-44.7c-1.4 1.3-4.9 1.6-5.9 3.4c-1 1.7 .3 3.1 2.1 3.1c3.7 .1 22.6-10.2 20.6-14.2c-1.1-2.3-8.1 .8-10 1.4c-9.7 2.8-19.2 6.3-28.8 9.6c-22 7.6-44.1 15.3-65.8 23.7c-7 2.7-14.1 5.2-21 8c-3.9 1.5-8 3.8-12 4.3c-.9-4.2 1.1-13.5 1.7-18.3c1.2-8.2 2.2-16.5 3.3-24.8c.7-5.6 5-23.6 3.8-27.8c-.3-.8-.4-1.6-1.4-1.9c-2.2-.5-3.2 2.6-3.9 4.2c-2.1 5-3.5 10.3-5.7 15.3c-5.6 12.7-12.9 25.1-21.3 36c-10.9 14.1-22.4 27.6-35.4 39.8c-6.1 5.7-13.1 10.8-18.9 16.9c-1.8 1.9-2.2 1.9-1.7 4.4z"/></svg></a>
 </footer>
 
 <dialog class="vitrine" aria-labelledby="v-titulo">

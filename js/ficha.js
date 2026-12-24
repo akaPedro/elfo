@@ -4,22 +4,33 @@ const ZAP = '558994446716';   // número do Elfo com 55 e DDD. Mudou aqui, muda 
 function mensagem(d) {
   const arruma = s => (s || '').trim().replace(/\n{2,}/g, '\n');
   const lista = v => (v || []).join(', ');
-  const linhas = [
-    ['Nome', `${arruma(d.nome)}, ${d.idade} anos${d.idade < 18 ? ' (menor de idade)' : ''}`],
-    ['De', arruma(d.cidade)],
-    ['Ideia', arruma(d.ideia)],
-    ['Flash do caderno', lista(d.flash)],
-    ['Na pegada de', lista(d.pegada)],
-    ['Estilo', d.estilo],
-    ['Lugar', d.lugar],
-    ['Tamanho', d.tamanho],
-    ['Primeira tattoo', d.primeira],
-    ['Cobertura', d.cobertura],
-    ['Quando', [d.quando, arruma(d.horario)].filter(Boolean).join(', ')],
+  const monta = linhas => linhas.filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`).join('\n');
+  const n = d.tattoos.length;
+  const blocos = [
+    monta([
+      ['Nome', `${arruma(d.nome)}, ${d.idade} anos${d.idade < 18 ? ' (menor de idade)' : ''}`],
+      ['De', arruma(d.cidade)],
+    ]),
+    ...d.tattoos.map((x, i) => (n > 1 ? `*Tattoo ${i + 1}*\n` : '') + monta([
+      ['Ideia', arruma(x.ideia)],
+      ['Flash do caderno', lista(x.flash)],
+      ['Na pegada de', lista(x.pegada)],
+      ['Estilo', x.estilo],
+      ['Lugar', x.lugar],
+      ['Tamanho', x.tamanho],
+      ['Cobertura', x.cobertura],
+    ])),
+    monta([
+      ['Primeira tattoo', d.primeira],
+      ['Quando', [d.quando, arruma(d.horario)].filter(Boolean).join(', ')],
+    ]),
   ];
-  return 'Salve, Elfo! Vim pelo site e quero fazer uma tattoo.\n\n'
-    + linhas.filter(([, v]) => v).map(([k, v]) => `*${k}:* ${v}`).join('\n');
+  return `Salve, Elfo! Vim pelo site e quero fazer ${n > 1 ? `${n} tattoos` : 'uma tattoo'}.\n\n`
+    + blocos.filter(Boolean).join(n > 1 ? '\n\n' : '\n');
 }
+
+/* A ficha anda em linha: ideia e lugar de cada uma das n tattoos, depois a pessoa e a conferência. Devolve [passo, tattoo]. */
+const onde = (pos, n) => pos < 2 * n ? [pos % 2, pos >> 1] : [pos - 2 * n + 2, n - 1];
 
 /* Campos que impedem sair de cada passo. */
 function faltando(passo, d) {
@@ -31,37 +42,50 @@ function faltando(passo, d) {
 
 const linkZap = texto => `https://wa.me/${ZAP}?text=${encodeURIComponent(texto)}`;
 
-if (typeof module !== 'undefined') module.exports = { mensagem, faltando, linkZap };
+if (typeof module !== 'undefined') module.exports = { mensagem, faltando, onde, linkZap };
 else {
   const f = $('#f'), passos = $$('.passo', f), refs = $('.refs', f);
-  let passo = 0, texto = '';
-  const dados = () => {
-    const fd = new FormData(f), d = Object.fromEntries(fd);
-    return { ...d, flash: fd.getAll('flash'), pegada: fd.getAll('pegada') };
+  const ORDEM = ['primeira', 'segunda', 'terceira', 'quarta', 'quinta'];   // o fim da lista é o limite de tattoos por ficha
+  const DA_TATTOO = ['ideia', 'estilo', 'lugar', 'tamanho', 'cobertura'];  // o resto é da pessoa e vale pra todas
+  const tattoos = [{}];                                    // na tela tem uma por vez, a tattoos[t]
+  let pos = 0, passo = 0, t = 0, texto = '';
+  const refsDe = x => $$('[name=flash]:checked, [name=pegada]').filter(i => i.dona === x);
+  const dados = () => {                                    // guarda a que está na tela e devolve a ficha inteira
+    const d = Object.fromEntries(new FormData(f)), valores = (x, nome) => refsDe(x).filter(i => i.name === nome).map(i => i.value);
+    for (const k of DA_TATTOO) tattoos[t][k] = d[k];
+    return { ...d, tattoos: tattoos.map(x => ({ ...x, flash: valores(x, 'flash'), pegada: valores(x, 'pegada') })) };
   };
 
-  /* ----- referências: desenhos do caderno e trabalhos da parede ----- */
+  /* ----- referências: desenhos do caderno e trabalhos da parede, cada um de uma tattoo ----- */
+  const solta = i => { if (i.name === 'flash') i.checked = false; else i.remove(); };
   const mostraRefs = () => {
     const marcados = $$('[name=flash]:checked, [name=pegada]'), n = $$('[name=flash]:checked').length, conta = $('.c-conta');
+    $$('[name=flash]:not(:checked)').forEach(i => { i.dona = null; });
+    marcados.forEach(i => { i.dona ||= tattoos[t]; });     // marcou agora, é da que está na tela
+    const minhas = refsDe(tattoos[t]);
+    // as das outras também aparecem, pra trazer pra essa com um toque, menos quando a outra ia ficar sem nada
+    const outras = tattoos.filter(x => x !== tattoos[t]).flatMap(x => { const r = refsDe(x); return x.ideia?.trim() || r.length > 1 ? r : []; })
+      .filter(i => !minhas.some(m => m.value === i.value));
     $$('.alvo').forEach(a => a.classList.toggle('marcado', a.control.checked));
     $('.fixo a').textContent = marcados.length ? `Bora tatuar (${marcados.length})` : 'Bora tatuar';
     conta.textContent = n ? `${n === 1 ? 'Um desenho' : n + ' desenhos'} na sua ficha. ` : '';
     if (n) conta.append(Object.assign(document.createElement('a'), { className: 'risco', href: '#ficha', textContent: 'Ir pra ficha' }));
-    refs.hidden = !marcados.length;
-    $('ul', refs).replaceChildren(...marcados.map(i => {
-      const li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.textContent = i.value; b.setAttribute('aria-label', `Tirar ${i.value}`);
-      b.onclick = () => { if (i.name === 'flash') i.checked = false; else i.remove(); mostraRefs(); ($('button', refs) || $('legend', f)).focus({ preventScroll: true }); };
+    refs.hidden = !minhas.length && !outras.length;
+    $('ul', refs).replaceChildren(...[...minhas, ...outras].map(i => {
+      const li = document.createElement('li'), b = document.createElement('button'), minha = minhas.includes(i);
+      b.type = 'button'; b.textContent = i.value; b.classList.toggle('de-outra', !minha);
+      b.setAttribute('aria-label', minha ? `Tirar ${i.value}` : `Usar ${i.value} nessa tattoo`);
+      b.onclick = () => { if (minha) solta(i); else i.dona = tattoos[t]; mostraRefs(); ($('button', refs) || $('legend', f)).focus({ preventScroll: true }); };
       li.append(b); return li;
     }));
-    if (marcados.length) erro('ideia', false);
+    if (minhas.length) erro('ideia', false);
   };
   window.poePegada = titulo => {
-    if (!$$('[name=pegada]', f).some(i => i.value === titulo))
+    if (!refsDe(tattoos[t]).some(i => i.name === 'pegada' && i.value === titulo))
       f.append(Object.assign(document.createElement('input'), { type: 'hidden', name: 'pegada', value: titulo }));
-    mostraRefs(); vai(0, false);
+    mostraRefs(); vai(2 * t, false);
   };
-  $('.flashes').addEventListener('change', mostraRefs);
+  $('.flashes').addEventListener('change', () => { mostraRefs(); if (passo === 3) vai(pos, false); });   // na conferência a mensagem acompanha
 
   /* ----- mapa do corpo: o mesmo dado desenha o boneco e enche a lista ----- */
   const espelha = d => { let i = 0; return d.replace(/[MCLZ]|-?[\d.]+/g, t => /[A-Z]/.test(t) ? (i = 0, t) : (i++ % 2 ? t + ' ' : +(200 - t).toFixed(1) + ' ')); };
@@ -103,8 +127,12 @@ else {
     }
     lugar.append(grupo);
   });
-  lugar.append(new Option('Mais de um lugar', 'Mais de um lugar'), new Option('Ainda não sei', 'Ainda não sei'));
-  const pinta = () => $$('.mapa path', f).forEach(p => p.classList.toggle('on', p.dataset.lugar === lugar.value));
+  lugar.append(new Option('Mais de um lugar, na mesma tattoo'), new Option('Ainda não sei', 'Ainda não sei'));
+  const pinta = () => {
+    const ja = tattoos.filter((x, i) => i !== t).map(x => x.lugar);
+    $$('.mapa path', f).forEach(p => { p.classList.toggle('on', p.dataset.lugar === lugar.value); p.classList.toggle('ja', ja.includes(p.dataset.lugar)); });
+    $('.ja-tem', f).hidden = !$('.mapa .ja', f);
+  };
   lugar.addEventListener('change', pinta);
   $('.mapa', f).addEventListener('click', e => {           // o dedo é grosso: se errar por pouco, vale a parte do lado
     const p = [[0, 0], [-10, 0], [10, 0], [0, -10], [0, 10]].map(([x, y]) => document.elementFromPoint(e.clientX + x, e.clientY + y)).find(a => a?.dataset.lugar);
@@ -116,26 +144,50 @@ else {
     $(`#e-${id}`).hidden = !tem;
     const c = document.getElementById(id); tem ? c.setAttribute('aria-invalid', 'true') : c.removeAttribute('aria-invalid');
   }
-  function vai(n, foca = true) {
-    passo = n;
-    passos.forEach((p, i) => { p.hidden = i !== n; });
-    $$('.pontas use').forEach((u, i) => u.classList.toggle('feita', i <= n));
-    $('.progresso b').textContent = n + 1;
-    $('.volta', f).hidden = !n;
-    const fim = n === passos.length - 1;
+  function abre(n) {                                       // põe na tela o que a tattoo n já tem
+    t = n;
+    for (const c of $$(DA_TATTOO.map(k => `[name=${k}]`).join(), f)) {
+      const v = tattoos[t][c.name] || '';
+      if (c.type === 'radio') c.checked = c.value === v; else c.value = v;
+    }
+    erro('ideia', false); erro('lugar', false); pinta(); mostraRefs();
+  }
+  function vai(p, foca = true) {
+    const d = dados(), ultima = tattoos.length - 1;
+    if (ultima && p < 2 * ultima && !refsDe(tattoos[ultima]).length && !DA_TATTOO.some(k => tattoos[ultima][k])) tattoos.pop();   // abriu outra e voltou sem preencher nada
+    const n = tattoos.length;
+    pos = Math.min(p, 2 * n + (faltando(2, d).length ? 0 : 1));   // sem nome e idade não chega na conferência, nem pelo avançar do navegador
+    const [novo, qual] = onde(pos, n);
+    passo = novo;
+    if (qual !== t) abre(qual);
+    passos.forEach((x, i) => { x.hidden = i !== passo; });
+    ['A ideia', 'O lugar'].forEach((l, i) => { $('legend', passos[i]).textContent = n > 1 ? `${l} da ${ORDEM[t]}` : l; });
+    $('#d-ideia').hidden = n > 1; $('.tira', f).hidden = n < 2;
+    $$('.outra', f).forEach(o => { o.hidden = t < n - 1 || n === ORDEM.length; });
+    $$('.pontas use').forEach((u, i) => u.classList.toggle('feita', i <= passo));
+    $('.progresso b').textContent = passo + 1;
+    $('.volta', f).hidden = !pos;
+    const fim = passo === 3;
     $('.vai', f).hidden = fim; $('.manda', f).hidden = !fim;
     if (fim) {                                             // na prévia o *negrito* do WhatsApp já aparece como negrito
       texto = mensagem(dados()); $('.manda', f).href = linkZap(texto);
-      $('.mensagem', f).replaceChildren(...texto.split(/\*(.+?:)\*/).map((t, i) => i % 2 ? Object.assign(document.createElement('b'), { textContent: t }) : t));
+      $('.mensagem', f).replaceChildren(...texto.split(/\*(.+?:|Tattoo \d)\*/).map((t, i) => i % 2 ? Object.assign(document.createElement('b'), { textContent: t }) : t));
     }
-    if (foca) { $('legend', passos[n]).focus({ preventScroll: true }); f.scrollIntoView(); }
+    if (foca) { $('legend', passos[passo]).focus({ preventScroll: true }); f.scrollIntoView(); }
   }
-  f.addEventListener('submit', e => {
-    e.preventDefault();
-    const ruins = faltando(passo, dados());
+  const completo = () => {
+    const d = dados(), ruins = faltando(passo, { ...d, ...d.tattoos[t] });
     ruins.forEach(id => erro(id, true));
-    if (ruins.length) return document.getElementById(ruins[0]).focus();
-    if (passo < passos.length - 1) { history.pushState({ passo: passo + 1 }, ''); vai(passo + 1); }
+    if (ruins.length) document.getElementById(ruins[0]).focus();
+    return !ruins.length;
+  };
+  const anda = p => { history.pushState({ p }, ''); vai(p); };
+  f.addEventListener('submit', e => { e.preventDefault(); if (passo < 3 && completo()) anda(pos + 1); });
+  $$('.nova', f).forEach(b => b.addEventListener('click', () => { if (completo()) { tattoos.push({}); anda(2 * tattoos.length - 2); } }));
+  $('.tira', f).addEventListener('click', () => {
+    const p = Math.max(0, 2 * t - 1);
+    refsDe(tattoos[t]).forEach(solta); tattoos.splice(t, 1);
+    abre(p >> 1); vai(p); history.replaceState({ p }, '');
   });
   const campos = $$('input:not([type=radio])', f);
   f.addEventListener('keydown', e => {                     // "próximo" no teclado do celular pula de campo, só o último avança
@@ -143,11 +195,11 @@ else {
     if (e.key === 'Enter' && n >= 0 && campos[n + 1]) { e.preventDefault(); campos[n + 1].focus(); }
   });
   f.addEventListener('input', e => { if (['ideia', 'lugar', 'nome', 'idade'].includes(e.target.id)) erro(e.target.id, false); });
-  $('.volta', f).addEventListener('click', () => { vai(passo - 1); history.replaceState({ passo }, ''); });
-  history.replaceState({ passo: 0 }, '');                  // cada passo é uma parada: o voltar do celular volta um passo
+  $('.volta', f).addEventListener('click', () => { vai(pos - 1); history.replaceState({ p: pos }, ''); });
+  history.replaceState({ p: 0 }, '');                      // cada passo é uma parada: o voltar do celular volta um passo
   addEventListener('popstate', ({ state }) => {
-    if (!state) history.replaceState({ passo }, '');       // link interno da página: a ficha continua onde estava
-    else if (state.passo !== passo) vai(state.passo);
+    if (!state) history.replaceState({ p: pos }, '');      // link interno da página: a ficha continua onde estava
+    else if (state.p !== pos) vai(state.p);
   });
   $('.copia', f).addEventListener('click', async e => {
     try { await navigator.clipboard.writeText(texto); e.target.textContent = 'Copiado'; }

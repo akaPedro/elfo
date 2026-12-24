@@ -35,9 +35,17 @@ OBRAS = {
  'lirio': dict(corte=(180,90,1290,1330), granulo=120, contorno=[(598,186),(700,206),(800,226),(885,285),(870,420),(985,500),(985,530),(900,650),(815,765),(840,900),(830,1010),(780,1110),(735,1215),(690,1120),(690,1040),(740,970),(520,810),(530,790),(670,800),(540,700),(520,515),(600,455),(610,370),(690,310),(760,320),(810,260),(700,238),(605,212)], luz=.5),
  'memento': dict(corte=(120,66,640,880), contorno=[(290,125),(420,108),(540,195),(548,420),(510,620),(430,900),(120,900),(185,640),(212,420),(245,205)], luz=.1, pluma=38, decalque=False),
 }
-# a foto da abertura: so o braco aparece, o resto some no preto
-HERO = dict(contorno=[(1330,65),(1372,95),(1300,480),(1285,600),(1000,850),(880,1060),(640,1290),(470,1400),(280,1440),(140,1410),(110,1150),(240,900),(480,730),(700,550),(900,370),(1150,170)],
-            braco=[(1440,0),(1440,430),(1290,585),(1140,740),(1000,862),(925,955),(812,1100),(680,1235),(560,1370),(430,1500),(330,1595),(90,1595),(60,1400),(190,1130),(350,890),(590,610),(860,370),(1120,100),(1230,0)])
+# a foto da abertura: a agua-viva girada pra ficar de pe, com a pele nascendo do preto. Tudo em pixels da foto original
+HERO = dict(centro=(1133,1209), giro=25, lado=1533, saida=(1200,1812),
+            pele=[(281,792),(264,639),(279,469),(322,332),(458,254),(703,232),(916,232),(1193,240),(1363,300),(1534,426),(1683,639),(1832,895),(1981,1193),(2130,1491),(2258,1747),(2311,1885),(2130,2028),(1874,2147),(1683,2207),(1363,2156),(1065,2070),(869,1947),(852,1832),(807,1619),(728,1470),(635,1325),(537,1193),(439,1061),(362,937)],
+            sombra=[(1083,324),(1818,996)],                              # dali pra cima e pra direita a luz cai
+            tapadas=[(9.5,[(1297,1735),(1296,1760),(1296,1785),(1299,1805),(1306,1825),(1315,1845),(1327,1864),(1345,1882)]),  # linhas que o brilho da vaselina tapou: grossura e caminho
+                     (7.5,[(1345,1882),(1358,1891),(1372,1899),(1385,1903),(1398,1904),(1412,1901)]),
+                     (9.5,[(1412,1901),(1430,1893),(1442,1880),(1452,1866),(1461,1850),(1468,1832),(1475,1812),(1481,1792)]),
+                     (4.6,[(1344,1735),(1343,1755),(1339,1775),(1338,1795),(1338,1820),(1342,1838),(1350,1855),(1361,1870),(1371,1885),(1383,1897),(1396,1904)]),
+                     (6.8,[(1320,1905),(1338,1914),(1352,1922),(1368,1929),(1384,1933),(1400,1935),(1416,1934)]),
+                     (6.2,[(1320,1937),(1336,1947),(1350,1954),(1364,1960),(1380,1964),(1400,1966),(1420,1968),(1440,1968),(1458,1964),(1475,1957)]),
+                     (4.8,[(580,383),(600,369),(618,357),(634,348),(650,340),(666,333),(684,328),(702,323),(720,320.5),(740,320),(760,320.5),(780,321)])])
 
 def poligono(pts, h, w, s, pluma):
     m = np.zeros((h, w), np.float32)
@@ -110,24 +118,40 @@ def obra(nome):
     if antes is not None: salva(f'{nome}-decalque.webp', largura(gira(antes), min(900, grande.shape[1]))*255, 70)
     return nome, foto.shape
 
+def curva(p):
+    """Catmull-Rom: passa macio por todos os pontos."""
+    p = np.float32([p[0], *p, p[-1]]); t = np.linspace(0, 1, 14, endpoint=False)[:, None]
+    return np.vstack([.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t**2+(3*b-a-3*c+d)*t**3) for a, b, c, d in zip(p, p[1:], p[2:], p[3:])]+[p[-1:]])
+
 def hero(_=0):
     cv2.setNumThreads(1)
-    img = cv2.imread(str(ORIG/'tubarao.jpg')); h, w = img.shape[:2]
-    braco = np.clip(poligono(HERO['braco'], h, w, 1, 34)*1.25-.12, 0, 1)
-    g = cv2.GaussianBlur(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (0, 0), 2)
-    estouro = cv2.dilate(((g > 205)*255).astype(np.uint8), np.ones((17, 17)))
-    f = cv2.inpaint(img, estouro, 9, cv2.INPAINT_TELEA).astype(np.float32)/255  # tira o reflexo branco da vaselina
-    f *= 1-.94*cv2.GaussianBlur(np.clip((f[..., 0]-f[..., 2]+.05)*10, 0, 1), (0, 0), 6)[..., None]  # pele e quente: o que e azulado e reflexo
-    f = (1-np.exp(-f*1.9))/(1-np.exp(-1.9))*.92                          # abre a sombra e segura o reflexo
-    antes = decalca(f, linhas(img, HERO['contorno'], 1, 90), HERO['contorno'], 1, 1.15)
-    baixa = lambda a: cv2.GaussianBlur(a @ np.float32([.114, .587, .299]), (0, 0), 55)[..., None]
-    antes *= np.clip(baixa(f)/(baixa(antes)+1e-3)*1.15, 0, 1)            # a sombra do braco vale tambem pro decalque
-    beira = lambda k, n: np.clip(np.minimum(np.arange(n), np.arange(n)[::-1])/k, 0, 1)
-    luz = (braco*np.outer(beira(150, h), beira(110, w))**1.4)[..., None]  # so o braco recebe luz e as beiras somem na cor da pagina
+    (w, h), (cx, cy) = HERO['saida'], HERO['centro']; s = w/HERO['lado']
+    M = cv2.getRotationMatrix2D((cx, cy), -HERO['giro'], s); M[:, 2] += w/2-cx, h/2-cy
+    leva = lambda p: [tuple(M @ (x, y, 1)) for x, y in p]
+    img = cv2.warpAffine(cv2.imread(str(ORIG/'agua-viva.jpg')), M, (w, h), flags=cv2.INTER_CUBIC)
+    arte, corpo, borra = leva(OBRAS['agua-viva']['contorno']), leva(HERO['pele']), lambda a, k: cv2.GaussianBlur(a, (0, 0), k)
+    dentro = poligono(corpo, h, w, 1, 0)
+    # o brilho da vaselina sai: refaz a pele e religa as linhas, so dentro das manchas. No azul ele se separa da pele clara
+    mancha = cv2.dilate(((borra(img[..., 0].astype(np.float32), .8) > 178)*255*dentro).astype(np.uint8), np.ones((7, 7)))
+    f = cv2.inpaint(img, mancha, 5, cv2.INPAINT_TELEA).astype(np.float32)/255
+    poro = borra(np.random.default_rng(5).normal(0, .045, (h, w)).astype(np.float32), .8)
+    tinta = np.zeros((h, w), np.float32)
+    for grossura, p in HERO['tapadas']: cv2.polylines(tinta, [np.int32(curva(leva(p))*16)], False, 1, max(1, round(grossura*s)), cv2.LINE_AA, 4)
+    tinta, mancha = borra(tinta, .9)[..., None], borra(mancha.astype(np.float32)/255, 1.6)[..., None]
+    f = f*(1-mancha)+(limpa(f, arte, 1)*(1+poro[..., None])*(1-tinta)+np.float32([.1, .094, .118])*tinta)*mancha
+    f = (1-np.exp(-f*1.35))/(1-np.exp(-1.35))*.87; f = np.clip(f*1.05-.05, 0, 1)      # sombra funda, preto preto
+    antes = decalca(f, linhas((f*255).astype(np.uint8), arte, 1, 90), arte, 1, 1.12)
+    # luz: forte no meio do desenho, cai pros lados; a silhueta do corpo segura a borda da esquerda
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32); suave = lambda a: np.clip(a, 0, 1)**2*(3-2*np.clip(a, 0, 1))
+    p, q = np.float32(leva(HERO['sombra'])); n = np.float32([(q-p)[1], (p-q)[0]])/np.hypot(*(q-p))
+    luz = suave((1.34-np.hypot((x-w*.48)/(630*s), (y-h*.48)/(1110*s)))/.86)*suave((.115-((x-p[0])*n[0]+(y-p[1])*n[1])/(2100*s))/.15)
+    luz *= poligono(corpo, h, w, 1, 7)*suave(np.minimum(np.minimum(x, w-1-x)/80, np.minimum(y, h-1-y)/60))
+    parede = np.clip((f[..., 1]*1.13-f[..., 2])*14, 0, 1)*(1-cv2.erode(dentro, np.ones((46, 46))))    # pele nunca e verde: o que for, na borda, e a parede de tras
+    luz = (luz*(1-borra(parede, 3)))[..., None]
     for arq, im in (('hero', f), ('hero-decalque', antes)):
         im = PRETO+np.clip(im*255-PRETO, 0, 255)*luz
-        for suf, larg, q in (('', 1440, 80), ('-p', 900, 74)):
-            cv2.imwrite(str(RAIZ/f'img/{arq.replace("hero", "hero"+suf)}.webp'), largura(im, larg).clip(0, 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, q])
+        for suf, larg in (('', w), ('-p', 800)):
+            cv2.imwrite(str(RAIZ/f'img/{arq.replace("hero", "hero"+suf)}.webp'), largura(im, larg).clip(0, 255).round().astype(np.uint8), [cv2.IMWRITE_WEBP_QUALITY, 64])
     return 'hero', f.shape
 
 def caderno(_=0):

@@ -37,4 +37,4 @@ Sobe `index.html`, `css`, `js`, `fonts` e `img` em qualquer hospedagem de site e
 
 - `tools/` e `tests/` não precisam subir.
 - `tools/originais/memento.jpg` não está no repositório (veja o `.gitignore`): a foto inteira mostra o rosto de um cliente, que no site aparece escurecido. Guarda uma cópia, sem ela não dá pra gerar essa imagem de novo.
-- No `index.html`, troca `img/og.jpg` (em `og:image`) pelo endereço completo, tipo `https://seudominio/img/og.jpg`. Sem isso o link não mostra imagem quando alguém manda no WhatsApp.
+- O endereço `https://elfotinta.netlify.app` está no `index.html`, em `og:image` e no `ld+json`. Se o site for pra outro, troca nos dois: com o endereço errado o link não mostra imagem quando alguém manda no WhatsApp.

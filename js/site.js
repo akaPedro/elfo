@@ -8,15 +8,22 @@ const treme = e => { if (e.pointerType === 'touch' && navigator.userActivation?.
 // no celular os links ficam na mesma aba: é o jeito que sempre chama o app do WhatsApp e do Instagram
 if (comMouse) $$('a[href^=http]:not(.obra), .insta').forEach(a => { a.target = '_blank'; });
 
-/* Divide a imagem em quadradinhos e guarda os que têm linha roxa. Cada trecho riscado tira os que cobriu; devolve true quando já dá pra terminar. */
-function porFazer(img, raio) {
-  const asp = img.naturalHeight / img.naturalWidth, n = 20, m = Math.round(n * asp);
-  const c = Object.assign(document.createElement('canvas'), { width: n, height: m }).getContext('2d');
-  c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, n, m);
-  let roxo = () => true;                                   // em file:// o navegador não deixa ler os pixels
-  try { const d = c.getImageData(0, 0, n, m).data; roxo = i => d[i * 4 + 2] - d[i * 4 + 1] > 28; } catch {}
-  let falta = [];
-  for (let i = 0; i < n * m; i++) if (roxo(i)) falta.push([(i % n + .5) / n, (Math.floor(i / n) + .5) / m * asp]);
+/* Divide a imagem em quadradinhos, 20 por linha, e devolve o centro dos que têm linha roxa, medido em larguras da imagem. */
+function roxos(img) {
+  const n = 20, z = 5, w = n * z, h = Math.round(n * img.naturalHeight / img.naturalWidth) * z;   // 5x5 amostras em cada um: na média a linha fina some
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d'), conta = Array(n * h / z).fill(0);
+  c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, w, h);
+  try {
+    const d = c.getImageData(0, 0, w, h).data;
+    for (let i = 0; i < w * h; i++) if (d[i * 4 + 2] - d[i * 4 + 1] > 40) conta[Math.floor(i / w / z) * n + Math.floor(i % w / z)]++;
+  } catch { conta.fill(9); }                               // em file:// o navegador não deixa ler os pixels: vale tudo
+  return conta.flatMap((q, i) => q > 2 ? [[(i % n + .5) / n, (Math.floor(i / n) + .5) / n]] : []);
+}
+
+/* Cada trecho riscado tira os quadradinhos que cobriu; devolve true quando já dá pra terminar. O que passa de `ate` não conta. */
+function porFazer(img, raio, ate = Infinity) {
+  const asp = img.naturalHeight / img.naturalWidth;
+  let falta = roxos(img).filter(p => p[1] < ate);
   const total = falta.length;
   return ([a, b, x, y]) => {
     const dx = x - a, dy = (y - b) * asp, l = dx * dx + dy * dy || 1;
@@ -24,7 +31,7 @@ function porFazer(img, raio) {
       const qx = px - a, qy = py - b * asp, t = preso((qx * dx + qy * dy) / l);
       return Math.hypot(qx - dx * t, qy - dy * t) > raio;
     });
-    return falta.length <= total * .12;
+    return falta.length <= total * .2;
   };
 }
 
@@ -95,29 +102,34 @@ $('.som').addEventListener('click', e => {
   if (!$('.abre .refaz').hidden) $('.abre .refaz').click();   // já tinha acabado: recomeça, senão não tem o que ouvir
 });
 
-/* ---------- abertura: a agulha tatua o tubarão sozinha e larga na mão de quem chegar ---------- */
+/* ---------- abertura: a agulha tatua a água-viva sozinha e larga na mão de quem chegar ---------- */
 if (!calmo) (async () => {
-  const abre = $('.abre'), braco = $('.braco'), foto = $('img', braco), maquina = $('.maquina'), texto = $('.abre-texto');
+  const abre = $('.abre'), arte = $('.arte'), foto = $('img', arte), maquina = $('.maquina'), texto = $('.abre-texto');
   await foto.decode();
   const decalque = await carrega(foto.currentSrc), depois = await carrega(foto.currentSrc.replace('-decalque', ''));
-  const raio = .056, agulha = ligaAgulha($('canvas', braco), foto, decalque, depois, raio);
-  const asp = depois.naturalHeight / depois.naturalWidth;
+  const raio = .075, agulha = ligaAgulha($('canvas', arte), foto, decalque, depois, raio);
+  const asp = depois.naturalHeight / depois.naturalWidth, emPe = matchMedia('(max-aspect-ratio: 1/1)');
 
-  // do focinho ao rabo em zigue-zague, mais devagar nas pontas de cada traço
-  const trilho = vaivem([.905, .07], [.15, .85], asp, 18, s => .05 + .125 * preso(s * 2.6));
+  // de cima pra baixo em zigue-zague, só onde tem desenho, mais devagar nas pontas de cada traço
+  const linhas = roxos(decalque), trilho = [];
+  for (let y = 0; y < asp; y += raio) {
+    const xs = linhas.filter(p => Math.abs(p[1] - y) < .05).map(p => p[0]);
+    if (xs.length) trilho.push([trilho.length % 2 ? Math.max(...xs) : Math.min(...xs), y / asp]);
+  }
   const pontos = trilho.slice(1).flatMap((b, i) => Array.from({ length: 24 }, (_, k) => {
     const a = trilho[i], f = (1 - Math.cos(Math.PI * k / 24)) / 2;
     return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
   }));
 
-  let angulo, sozinha, antes, espera, acabou, chamou, i = 0, sobra = 0, marca = porFazer(decalque, raio), visivel = true, naMao = false;
-  const mede = () => { angulo = parseFloat(getComputedStyle(braco).rotate) * Math.PI / 180; };
+  let sozinha, antes, espera, acabou, chamou, i = 0, sobra = 0, marca, visivel = true, naMao = false;
   const caixa = () => {
-    const r = braco.getBoundingClientRect(), a = abre.getBoundingClientRect();
-    return { x: r.left + r.width / 2 - a.left, y: r.top + r.height / 2 - a.top, w: braco.offsetWidth, h: braco.offsetHeight, c: Math.cos(angulo), s: Math.sin(angulo), a };
+    const r = arte.getBoundingClientRect(), a = abre.getBoundingClientRect();
+    return { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height, a };
   };
+  // em pé, o que fica atrás do texto não conta: riscou tudo que vê, terminou
+  const conta = () => { const b = caixa(); return porFazer(decalque, raio, emPe.matches ? (texto.offsetTop - b.y) / b.w : asp); };
   const poe = (x, y) => { maquina.style.translate = `${x}px ${y}px`; };
-  const risca = (u, v) => { const trecho = agulha.passa(u, v); if (!acabou && marca(trecho)) pronto(); };
+  const risca = (u, v) => { const feito = marca(agulha.passa(u, v)); if (feito && !sozinha && !acabou) pronto(); };   // sozinha, ela vai até o fim do caminho
 
   const quadro = t => {
     if (!sozinha || !visivel) return;
@@ -125,12 +137,10 @@ if (!calmo) (async () => {
     while (sobra >= 1 && i < pontos.length) { risca(...pontos[i++]); sobra--; }
     if (i >= pontos.length && !acabou) pronto();
     if (acabou) return;
-    const b = caixa(), [u, v] = pontos[i], x = (u - .5) * b.w, y = (v - .5) * b.h;
-    const alto = b.y + x * b.s + y * b.c;
-    if (angulo < 0 && alto > texto.offsetTop) return pronto();   // no celular o rabo fica atrás do texto
-    const lado = b.x + x * b.c - y * b.s;
-    poe(lado, alto);
-    if (angulo < 0 && !chamou && alto > texto.offsetTop * .5 && Math.abs(lado / b.a.width - .5) < .12) return convida();
+    const b = caixa(), x = b.x + pontos[i][0] * b.w, y = b.y + pontos[i][1] * b.h;
+    if (emPe.matches && y > texto.offsetTop) return pronto();   // no celular a ponta dos tentáculos fica atrás do texto
+    poe(x, y);
+    if (emPe.matches && !chamou && y > texto.offsetTop * .5 && Math.abs(x / b.a.width - .5) < .12) return convida();
     requestAnimationFrame(quadro);
   };
   const convida = () => {                                  // em pé, ela para no meio e oferece a agulha; se ninguém pegar, termina sozinha
@@ -150,7 +160,7 @@ if (!calmo) (async () => {
     avisa(true);
   };
   const comeca = () => {
-    acabou = chamou = false; i = sobra = 0; clearTimeout(espera); marca = porFazer(decalque, raio); agulha.levanta();
+    acabou = chamou = false; i = sobra = 0; clearTimeout(espera); marca = conta(); agulha.levanta();
     avisa(false); larga();
   };
 
@@ -158,10 +168,7 @@ if (!calmo) (async () => {
     if (e.target.closest('a, button')) { maquina.classList.toggle('liga', sozinha); return agulha.levanta(); }
     const b = caixa(), todos = e.getCoalescedEvents?.() ?? [], acima = e.pointerType === 'touch' ? 46 : 0;   // no dedo a ponta fica acima, senão a mão tapa o desenho
     sozinha = false; naMao = chamou = true; clearTimeout(espera); maquina.classList.remove('chama');
-    for (const p of todos.length ? todos : [e]) {
-      const x = p.clientX - b.a.left - b.x, y = p.clientY - acima - b.a.top - b.y;
-      risca((x * b.c + y * b.s) / b.w + .5, (y * b.c - x * b.s) / b.h + .5);
-    }
+    for (const p of todos.length ? todos : [e]) risca((p.clientX - b.a.left - b.x) / b.w, (p.clientY - acima - b.a.top - b.y) / b.h);
     poe(e.clientX - b.a.left, e.clientY - acima - b.a.top);
     maquina.classList.add('liga'); maquina.classList.toggle('risca', !acabou);
     if (!acabou) { ronca(true); treme(e); }
@@ -181,11 +188,10 @@ if (!calmo) (async () => {
     visivel = e.isIntersecting; ronca(visivel && sozinha);
     if (visivel && sozinha) { antes = performance.now(); requestAnimationFrame(quadro); }
   }).observe(abre);
-  addEventListener('resize', mede);
 
-  mede(); abre.classList.add('com-agulha'); $('.dica').hidden = false;
+  marca = conta(); abre.classList.add('com-agulha'); $('.dica').hidden = false;
   setTimeout(() => { if (!naMao) comeca(); }, 900);
-})().catch(() => { const i = $('.braco img'); i.srcset = ''; i.src = 'img/hero.webp'; });
+})().catch(() => { const i = $('.arte img'); i.srcset = ''; i.src = 'img/hero.webp'; });
 
 /* ---------- parede: cada trabalho chega como decalque e é tatuado na sua frente ---------- */
 const obras = $$('.obra[data-nome]');

@@ -103,10 +103,10 @@ h3{font-size:1.35rem;font-weight:700;font-stretch:82%;line-height:1.15}
 @keyframes sobe{from{translate:0 100%}}
 
 /* ---------- abertura ---------- */
-.abre{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100svh;min-height:35rem;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;isolation:isolate}
-.braco{--w:min(178vw,88svh);position:absolute;z-index:-1;width:var(--w);left:56%;top:calc(3.2rem + var(--w)*.629);translate:-50% -50%;rotate:-40.7deg}
-.braco img,.braco canvas{width:100%;height:auto;aspect-ratio:1440/1595;pointer-events:none}
-.braco canvas,.braco noscript img{position:absolute;inset:0;height:100%}
+.abre{--w:min(118vw,66svh);position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100svh;min-height:35rem;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;isolation:isolate}
+.arte{position:absolute;z-index:-1;width:var(--w);left:50%;top:1.4rem;translate:-50%}
+.arte img,.arte canvas{width:100%;height:auto;aspect-ratio:1200/1812;pointer-events:none}
+.arte canvas,.arte noscript img{position:absolute;inset:0;height:100%}
 .maquina{position:absolute;z-index:1;left:0;top:0;width:var(--mq);height:calc(var(--mq)*1.2);margin:calc(var(--mq)*-1.08) 0 0 calc(var(--mq)*-.2);--mq:7.5rem;overflow:visible;pointer-events:none;transform-origin:20% 90%;rotate:28deg;opacity:0;transition:opacity .3s;
   stroke:var(--giz);stroke-width:3.6;fill:var(--tinta);stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 10px 14px #000a)}
 .maquina .v{fill:var(--sangue)}.maquina .n{fill:none}.maquina .f{stroke-width:2.2}.maquina .g{fill:var(--giz)}
@@ -119,8 +119,8 @@ h3{font-size:1.35rem;font-weight:700;font-stretch:82%;line-height:1.15}
 .abre:has(.chama) .d-agulha{color:var(--giz)}
 @keyframes treme{0%{transform:translate(0,0)}25%{transform:translate(1.6px,-2.400px)}50%{transform:translate(-1.200px,1.800px)}75%{transform:translate(1px,2px)}}
 
-.abre::after{content:"";position:absolute;z-index:-1;inset:45% 0 0;background:linear-gradient(#09090b00,#09090bd9 45%,var(--tinta) 88%);pointer-events:none}
-.abre-texto{display:grid;gap:1rem;margin:0 var(--margem);pointer-events:none}
+.abre-texto::before{content:"";position:absolute;z-index:-1;inset:-5rem calc(var(--margem)*-1) -5rem;background:linear-gradient(#09090b00,#09090b99 5rem,#09090bd9 8rem,var(--tinta) 80%)}
+.abre-texto{position:relative;display:grid;gap:1rem;margin:0 var(--margem);pointer-events:none}
 .abre-texto a{pointer-events:auto}
 h1{font-size:clamp(2.6rem,13.2vw,5.6rem)}
 h1 span{display:block;width:max-content;max-width:100%}
@@ -136,13 +136,16 @@ h1 span{display:block;width:max-content;max-width:100%}
 @media (max-width:599px){.dica p{max-width:11rem}.dica .refaz{margin-left:auto}.refaz:not([hidden])~.som{display:none}}
 
 @media (min-aspect-ratio:1/1){
-  .abre{min-height:21rem}
-  .braco{--w:min(84vw,150svh);left:50%;top:42%;translate:-57% -52%;rotate:62deg}
+  .abre{--w:min(50vw,66svh);min-height:21rem}
+  .arte{top:0}
   .maquina{--mq:clamp(9rem,15vw,15rem)}
-  .abre::after{inset:52% 0 0;background:linear-gradient(#09090b00,#09090bb3 55%,var(--tinta))}
-  .abre-texto{grid-template-columns:1fr auto;align-items:end;gap:2rem}
-  h1{font-size:min(8.4vw,17svh)}
-  .abre-lado{max-width:22rem;padding-bottom:.6rem}
+  .abre-texto::before{display:none}
+  /* o desenho no meio e a frase partida pelos dois lados dele */
+  .abre-texto,h1{display:grid;grid-template-columns:1fr 1fr;column-gap:calc(var(--w)*.66)}
+  h1{grid-column:1/-1;font-size:min(7vw,17svh)}
+  h1 span{width:min-content}
+  .roxo,.abre-lado p:first-child{justify-self:end;text-align:right}
+  .abre-lado{display:contents}
 }
 
 /* ---------- faixa de estilos: a palavra vira tinta quando cruza a estrela ---------- */
@@ -189,8 +192,8 @@ h1 span{display:block;width:max-content;max-width:100%}
   .cabeca{grid-template-columns:1fr auto;align-items:end}
   .cabeca p{padding-bottom:1.4rem}
   .parede{grid-template-columns:repeat(12,1fr);grid-auto-rows:calc(100vw/12)}
-  .o-chainsaw{grid-area:1/1/8/5}.o-agua-viva{grid-area:1/5/6/10}.o-neotribal{grid-area:1/10/6/13}.o-escrita{grid-area:6/5/8/13}
-  .o-onca{grid-area:8/1/13/6}.o-vaga{grid-area:13/1/15/6}.o-blasphemous{grid-area:8/6/11/9}.o-leao{grid-area:11/6/15/9}.o-carpa{grid-area:8/9/15/13}
+  .o-chainsaw{grid-area:1/1/8/5}.o-onca{grid-area:1/5/6/10}.o-neotribal{grid-area:1/10/6/13}.o-escrita{grid-area:6/5/8/13}
+  .o-agua-viva{grid-area:8/1/13/6}.o-vaga{grid-area:13/1/15/6}.o-blasphemous{grid-area:8/6/11/9}.o-leao{grid-area:11/6/15/9}.o-carpa{grid-area:8/9/15/13}
   .o-leoa{grid-area:15/1/20/6}.o-tubarao-costelas{grid-area:15/6/20/9}.o-lirio{grid-area:15/9/20/13}
   .o-vaga{grid-template-columns:auto auto;align-items:center;gap:1.6rem}
   .o-vaga .estrela{margin:0}.o-vaga .legenda{text-align:left;font-size:1.05rem}.o-vaga .legenda b{font-size:1.6rem}
@@ -302,17 +305,24 @@ figcaption span{position:absolute;width:8.5rem;font-weight:700;font-size:1.05rem
 .opcoes{display:flex;flex-wrap:wrap;gap:.6rem}
 .opcoes label{position:relative;cursor:pointer}
 .ficha input[type=radio]{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.opcoes span,.refs li button{display:inline-flex;align-items:center;min-height:2.9rem;padding:.35rem 1.05rem;border:1.5px dashed var(--decalque);font-weight:600;font-stretch:84%;transition:background .2s,color .2s}
-@media (hover:hover) and (pointer:fine){.opcoes label:hover :not(:checked)+span,.tamanhos label:hover{background:#5f2a861f}.mapa path:not(.on):hover{fill:#5f2a8640}}
+.opcoes span,.opcoes button,.refs li button{display:inline-flex;align-items:center;min-height:2.9rem;padding:.35rem 1.05rem;border:1.5px dashed var(--decalque);font-weight:600;font-stretch:84%;transition:background .2s,color .2s}
+@media (hover:hover) and (pointer:fine){.opcoes label:hover :not(:checked)+span,.opcoes button:hover,.tamanhos label:hover{background:#5f2a861f}.mapa path:not(.on):hover{fill:#5f2a8640}}
 .opcoes :checked+span{background:#16131a;border:1.5px solid #16131a;color:var(--papel)}
 .opcoes :focus-visible+span,.tamanhos label:has(:focus-visible){outline:3px solid var(--decalque);outline-offset:3px}
 .refs ul{display:flex;flex-wrap:wrap;gap:.6rem}
 .refs li button{gap:.6rem;background:#16131a;border:1.5px solid #16131a;color:var(--papel)}
 .refs li button::after{content:"×";font-size:1.3em;line-height:1}
+.refs .de-outra{background:none;border:1.5px dashed var(--decalque);color:inherit}
+.refs .de-outra::after{content:"+"}
+.opcoes button{gap:.6rem;background:none;cursor:pointer}
+.opcoes button::before{content:"+";font-size:1.3em;line-height:1}
+.copia{margin-right:1.6rem}
 .mapa{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:26rem;margin-top:.8rem}
 .mapa svg{width:100%;height:auto;overflow:visible}
 .mapa path{fill:#0000;stroke:var(--decalque);stroke-width:1.300;stroke-dasharray:3 2.200;cursor:pointer;transition:fill .15s}
+.mapa .ja{fill:#5f2a8666;stroke-dasharray:none}
 .mapa .on{fill:#16131a;stroke:#16131a;stroke-dasharray:none}
+.lado{display:grid;gap:inherit;align-content:start}
 .tamanhos{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .tamanhos label{position:relative;display:grid;align-content:end;gap:.7rem;padding:.9rem .8rem;border:1.5px dashed var(--decalque);cursor:pointer;font-size:.95rem;line-height:1.25;font-stretch:84%;color:var(--cinza);transition:background .2s,color .2s}
 .tamanhos b{display:block;color:#16131a;font-size:1.12rem}
@@ -350,7 +360,11 @@ figcaption span{position:absolute;width:8.5rem;font-weight:700;font-size:1.05rem
 .r-elfo{width:auto;height:min(82svh,46rem);fill:none;stroke:var(--giz);stroke-width:21;stroke-linecap:round;stroke-linejoin:round;--de:.1;--ate:.5;animation-name:conta}
 @keyframes conta{from{--t:0}to{--t:1}}
 .r-elfo path{stroke-dasharray:1 1.1;stroke-dashoffset:clamp(0px,(1 - (var(--t)*17 - var(--i))/3)*1px,1.05px)}
-@media (min-width:900px){.rodape{padding-bottom:4rem}}
+.aka svg{width:9.5rem;height:auto;fill:var(--decalque);transition:fill .3s}
+@media (hover:hover) and (pointer:fine){.aka:hover svg{fill:var(--giz)}}
+@supports (animation-timeline:view()){.aka svg{animation:assina linear both;animation-timeline:view();animation-range:entry}}   /* tem que caber no respiro do fim da página, senão a assinatura fica pela metade */
+@keyframes assina{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@media (min-width:900px){.rodape{padding-bottom:6rem}}
 
 /* ---------- obra aberta ---------- */
 .vitrine{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--tinta);color:var(--giz);overflow:hidden auto;overscroll-behavior:contain}
